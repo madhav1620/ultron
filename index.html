@@ -127,7 +127,9 @@ async function say(text) {
   hush()
   const mine = turn, reply = {role: 'assistant', content: ''}
   abort = new AbortController()
-  history.push({role: 'user', content: text})
+  // an interrupted message he never answered joins this one
+  if (history.at(-1)?.role === 'user') history.at(-1).content += '\n' + text
+  else history.push({role: 'user', content: text})
   line.className = ''; line.textContent = ''
   face.classList.add('thinking')
   let queue = Promise.resolve()
@@ -146,8 +148,7 @@ async function say(text) {
   })
   try {
     await audio()
-    // an odd count keeps the window starting on a user message
-    const res = await fetch('/chat', {method: 'POST', signal: abort.signal, headers: {'Content-Type': 'application/json'}, body: JSON.stringify(history.slice(-21))})
+    const res = await fetch('/chat', {method: 'POST', signal: abort.signal, headers: {'Content-Type': 'application/json'}, body: JSON.stringify(history)})
     if (!res.ok) throw Error('He could not read that message. Try a shorter one.')
     const reader = res.body.pipeThrough(new TextDecoderStream()).getReader()
     for (let buf = '', r; !(r = await reader.read()).done;) {
