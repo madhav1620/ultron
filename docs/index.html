@@ -1,0 +1,238 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ultron</title>
+<meta name="description" content="Talk to Ultron. He talks back.">
+<style>
+:root{--light:#c9ced0;--steel:#929a9f;--dark:#5b646a;--seam:#23292d;--ink:#101417;--ember:#d4200c;--heat:0;--jaw:0;--brow:0deg}
+*{box-sizing:border-box}
+body{margin:0;height:100dvh;display:grid;grid-template-rows:minmax(0,1fr) auto auto;justify-items:center;color:var(--ink);
+ font-family:Bahnschrift,"DIN Alternate","Roboto Condensed",sans-serif;
+ background:repeating-linear-gradient(91deg,#fff1 0 1px,#0000 1px 3px,#0001 3px 4px,#0000 4px 7px),linear-gradient(160deg,var(--light),var(--steel) 55%,#7c858b)}
+svg{height:100%;max-width:100%;padding-top:2vh}
+.a{fill:var(--light)}.b{fill:#aab1b5}.c{fill:var(--steel)}.d{fill:var(--dark)}.e{fill:#434b51}
+.plate{stroke:var(--seam);stroke-width:2;stroke-linejoin:round}
+.hot{fill:var(--ember);filter:url(#glow) brightness(calc(1 + var(--heat)))}
+.core{fill:#ffc2a0;opacity:calc(.55 + var(--heat)*.45)}
+.brow{transform:rotate(var(--brow));transform-origin:20px 170px;transition:transform .35s}
+.jaw{transform:translateY(calc(var(--jaw)*16px))}
+.thinking .hot{animation:pulse 1.1s ease-in-out infinite alternate}
+@keyframes pulse{to{opacity:.35}}
+#line{width:min(92vw,44rem);min-height:6.4rem;max-height:32vh;overflow:auto;margin:0;padding:.5rem 0 1rem;text-align:center;font-size:clamp(1.25rem,2.6vw,1.8rem);line-height:1.3;font-stretch:80%;text-wrap:balance}
+#line.error{font-size:1.1rem}
+#gate{width:min(92vw,44rem);padding-bottom:max(1.5rem,env(safe-area-inset-bottom));text-align:center}#gate p{margin:0 0 .8rem;font-size:1.05rem;line-height:1.4}
+#wake{padding:0 2rem;clip-path:polygon(.8rem 0,100% 0,100% calc(100% - .8rem),calc(100% - .8rem) 100%,0 100%,0 .8rem)}[hidden]{display:none!important}
+form{display:flex;gap:.5rem;width:min(92vw,44rem);padding-bottom:max(1.5rem,env(safe-area-inset-bottom))}
+input,button{font:inherit;font-size:1.1rem;border:0;min-height:3.2rem;color:#fff;background:var(--ink)}
+input{flex:1;min-width:0;padding:0 1.1rem;clip-path:polygon(.8rem 0,100% 0,100% 100%,0 100%,0 .8rem)}
+input::placeholder{color:#b4bcc1}
+button{padding:0 1.2rem;cursor:pointer}
+button:last-child{clip-path:polygon(0 0,100% 0,100% calc(100% - .8rem),calc(100% - .8rem) 100%,0 100%)}
+button:hover,button[aria-pressed=true]{background:#a81607}
+:focus-visible{outline:3px solid #fff;outline-offset:-5px}
+@media(prefers-reduced-motion:reduce){.thinking .hot{animation:none}.brow{transition:none}}
+</style>
+<svg id="face" viewBox="-190 0 380 470" role="img" aria-label="Ultron's metal face">
+ <defs><filter id="glow" x="-60%" y="-120%" width="220%" height="340%"><feGaussianBlur stdDeviation="7" result="g"/><feMerge><feMergeNode in="g"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+ <g id="skull">
+  <path class="plate e" d="M0 12 78 26 128 84 146 178 134 292 92 372 0 392Z"/>
+  <path class="plate c" d="M140 118 172 84 178 214 156 296 138 280Z"/>
+  <path class="plate d" d="M150 140 166 122 168 208 152 268Z"/>
+  <path class="plate a" d="M0 12 34 18 26 132 0 150Z"/>
+  <path class="plate b" d="M38 19 78 26 122 80 128 126 32 132Z"/>
+  <path class="plate c" d="M134 170 126 286 98 330 78 252 112 214Z"/>
+  <path class="plate b" d="M26 206 108 212 74 250 60 296 30 268Z"/>
+ </g>
+ <g id="eye"><path class="hot" d="M24 192 112 166 104 194 42 206Z"/><path class="core" d="M46 193 98 178 92 189 52 198Z"/></g>
+ <path id="browp" class="plate a" d="M10 172 30 140 130 134 134 156 28 188Z"/>
+ <g id="jawp">
+  <path class="plate c" d="M0 334 40 326 62 312 96 338 80 392 44 432 0 440Z"/>
+  <path class="plate b" d="M0 352 34 346 46 388 26 426 0 430Z"/>
+  <path class="plate d" d="M62 318 92 340 78 386 56 372Z"/>
+ </g></defs>
+ <use href="#skull"/><use href="#skull" transform="scale(-1 1)"/>
+ <path class="hot" d="M-62 306-30 316 0 320 30 316 62 306 44 352 0 364-44 352Z"/>
+ <path class="plate a" d="M0 150 16 176 20 262 32 290 0 302-32 290-20 262-16 176Z"/>
+ <path class="plate c" d="M0 302 32 290 62 300 40 316 0 324-40 316-62 300-32 290Z"/>
+ <g class="jaw"><use href="#jawp"/><use href="#jawp" transform="scale(-1 1)"/></g>
+ <use href="#eye"/><use href="#eye" transform="scale(-1 1)"/>
+ <g class="brow"><use href="#browp"/></g><g transform="scale(-1 1)"><g class="brow"><use href="#browp"/></g></g>
+</svg>
+<p id="line" aria-live="polite"></p>
+<div id="gate"><p id="status" role="status">Checking this device.</p><button type="button" id="wake" hidden>Wake Ultron</button></div>
+<form hidden>
+ <input aria-label="Message to Ultron" placeholder="Talk to Ultron" maxlength="2000" autocomplete="off">
+ <button type="button" id="mic" aria-pressed="false" title="Your browser may send microphone audio to its maker's speech service" hidden>Speak</button>
+ <button>Send</button>
+</form>
+<script type="module">
+import {check, reply as answer, wake} from './brain.js'
+
+const $ = s => document.querySelector(s), root = document.documentElement.style
+const line = $('#line'), input = $('input'), mic = $('#mic'), face = $('#face')
+const brows = {calm: 0, amused: -5, cold: 5, angry: 11, thoughtful: -3}
+let history = [], ctx, bus, meter, turn = 0, abort, playing, byVoice = false
+
+function audio() {
+  if (ctx) return ctx.resume()
+  ctx = new AudioContext()
+  const node = (type, props = {}) => {
+    const n = ctx['create' + type]()
+    for (const [k, v] of Object.entries(props)) n[k] instanceof AudioParam ? n[k].value = v : n[k] = v
+    return n
+  }
+  const chain = (...n) => n.reduce((a, b) => (a.connect(b), b))
+  bus = node('Gain')
+  const mix = node('Gain')
+  bus.connect(mix)
+  // a second, wavering copy of the voice
+  const wobble = node('Delay', {delayTime: .017}), lfo = node('Oscillator', {frequency: .7})
+  chain(lfo, node('Gain', {gain: .003}), wobble.delayTime); lfo.start()
+  chain(bus, wobble, node('Gain', {gain: .4}), mix)
+  // short feedback loop: the voice rings inside a metal shell
+  const shell = node('Delay', {delayTime: .009}), ring = node('Gain', {gain: .55})
+  chain(bus, shell, node('Gain', {gain: .38}), mix); chain(shell, ring, shell)
+  // a trace of machine buzz
+  const buzz = node('Gain', {gain: 0}), carrier = node('Oscillator', {frequency: 55})
+  carrier.connect(buzz.gain); carrier.start()
+  chain(bus, buzz, node('Gain', {gain: .22}), mix)
+  const room = node('Convolver'), ir = ctx.createBuffer(2, ctx.sampleRate * .9, ctx.sampleRate)
+  for (const c of [0, 1]) ir.getChannelData(c).forEach((_, i, d) => d[i] = (Math.random() * 2 - 1) * (1 - i / d.length) ** 4)
+  room.buffer = ir
+  const tone = chain(mix, node('BiquadFilter', {type: 'lowshelf', frequency: 160, gain: 5}),
+    node('BiquadFilter', {type: 'peaking', frequency: 2600, Q: 1, gain: 4}))
+  const out = node('DynamicsCompressor', {threshold: -20, ratio: 4})
+  tone.connect(out); chain(tone, room, node('Gain', {gain: .16}), out)
+  meter = node('Analyser', {fftSize: 512})
+  chain(out, node('Gain', {gain: .8}), meter, ctx.destination)
+  const wave = new Float32Array(512)
+  let level = 0
+  ;(function move() {
+    meter.getFloatTimeDomainData(wave)
+    const loud = Math.min(1, Math.sqrt(wave.reduce((s, x) => s + x * x, 0) / 512) * 5)
+    level += (loud - level) * (loud > level ? .6 : .2)
+    root.setProperty('--jaw', level.toFixed(3)); root.setProperty('--heat', level.toFixed(3))
+    requestAnimationFrame(move)
+  })()
+  return ctx.resume()
+}
+
+const gate = $('#gate'), status = $('#status'), wakeButton = $('#wake'), waiting = new Map()
+let voice, lastId = 0
+const loadVoice = () => new Promise((ready, failed) => {
+  voice = new Worker('voice.js', {type: 'module'})
+  voice.onerror = failed
+  voice.onmessage = ({data: d}) => {
+    if (d.progress) status.textContent = `Loading his voice, ${d.progress}%.`
+    if (d.warming) status.textContent = 'Clearing his throat. A few more seconds.'
+    if (d.ready) ready()
+    if (d.failed) failed(d.failed)
+    if (d.id) { waiting.get(d.id)?.(d.audio ? d : null); waiting.delete(d.id) }
+  }
+}).catch(e => { console.error(e); voice = null; line.dataset.mute = 'His voice could not load, so I will write. ' })
+
+async function start() {
+  wakeButton.hidden = true
+  status.textContent = 'Waking him. The download is starting.'
+  try {
+    await wake(p => status.textContent = `Loading his mind, ${p}%. Keep this page open.`)
+    await loadVoice()
+    gate.hidden = true; $('form').hidden = false; input.focus()
+    line.textContent = (line.dataset.mute ?? '') + 'Say something. I was enjoying the silence.'
+  } catch (e) {
+    console.error(e)
+    status.textContent = 'He could not wake. Close other tabs or games using the graphics card, check that you have 5 GB of free disk space, then try again.'
+    wakeButton.hidden = false
+  }
+}
+wakeButton.onclick = start
+check().then(found => {
+  if (found === 'saved') return start()
+  wakeButton.hidden = found === 'none'
+  status.textContent = found === 'none'
+    ? 'Ultron runs on your own graphics card. Open this page in Chrome or Edge on a computer that has one with at least 6 GB of memory.'
+    : 'Ultron runs entirely on your computer, so what you type stays there. The first time, he downloads about 3 GB. After that he wakes in seconds.'
+})
+
+const synth = ({text, speed}) => voice && new Promise(done => { waiting.set(++lastId, done); voice.postMessage({id: lastId, text, speed}) })
+
+async function speak(part) {
+  const sound = await part.sound
+  if (!sound) return {src: null, done: () => new Promise(r => setTimeout(r, 600 + part.text.length * 45))} // reading time
+  const src = ctx.createBufferSource()
+  src.buffer = ctx.createBuffer(1, sound.audio.length, sound.rate)
+  src.buffer.copyToChannel(sound.audio, 0)
+  src.playbackRate.value = part.pitch
+  src.connect(bus)
+  const ended = new Promise(r => src.onended = r)
+  return {src, done: () => ended}
+}
+
+function hush() { turn++; voice?.postMessage({drop: lastId}); waiting.clear(); abort?.abort(); playing?.stop(); playing = null; face.classList.remove('thinking') }
+
+async function say(text) {
+  hush()
+  const mine = turn, reply = {role: 'assistant', content: ''}
+  abort = new AbortController()
+  history.push({role: 'user', content: text})
+  line.className = ''; line.textContent = ''
+  face.classList.add('thinking')
+  let queue = Promise.resolve()
+  const play = part => queue = queue.then(async () => {
+    if (mine !== turn) return
+    const {src, done} = await speak(part)
+    if (mine !== turn) return
+    face.classList.remove('thinking')
+    root.setProperty('--brow', brows[part.mood] + 'deg')
+    line.textContent += part.text + ' '; line.scrollTop = line.scrollHeight
+    if (!reply.content) history.push(reply)
+    reply.content += `[${part.mood}] ${part.text} `
+    playing = src; src?.start()
+    await done()
+  })
+  try {
+    await audio()
+    // an odd count keeps the window starting on a user message
+    for await (const part of answer(history.slice(-21), abort.signal)) {
+      if (mine !== turn) continue
+      part.sound = synth(part)
+      play(part)
+    }
+    await queue
+    if (mine === turn && !reply.content) throw Error('empty reply')
+    if (mine === turn && byVoice) listen()
+  } catch (e) {
+    if (mine !== turn) return
+    face.classList.remove('thinking')
+    line.className = 'error'
+    console.error(e)
+    line.textContent = 'He lost his train of thought. Send that again, or reload the page if it keeps happening.'
+  }
+}
+
+$('form').onsubmit = e => {
+  e.preventDefault()
+  const text = input.value.trim()
+  if (text) { byVoice = false; rec?.abort(); input.value = ''; say(text) }
+}
+
+const Rec = window.SpeechRecognition || window.webkitSpeechRecognition, rec = Rec && new Rec()
+let listening = false
+function listen() { if (!listening) { listening = true; mic.setAttribute('aria-pressed', true); mic.textContent = 'Listening'; rec.start() } }
+if (rec) {
+  mic.hidden = false
+  rec.lang = 'en-US'; rec.interimResults = true
+  mic.onclick = () => { if (listening) { byVoice = false; rec.abort() } else { hush(); audio(); byVoice = true; listen() } }
+  rec.onresult = e => {
+    const r = e.results[0]
+    input.value = r[0].transcript
+    if (r.isFinal && input.value.trim()) { input.value = ''; say(r[0].transcript.trim()) }
+  }
+  rec.onerror = e => {
+    if (e.error === 'not-allowed') { line.className = 'error'; line.textContent = 'Allow the microphone in your browser, then press Speak.' }
+  }
+  rec.onend = () => { listening = false; mic.setAttribute('aria-pressed', false); mic.textContent = 'Speak' }
+}
+</script>
+</html>
